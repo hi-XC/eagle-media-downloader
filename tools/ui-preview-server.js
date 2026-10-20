@@ -26,7 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.documentElement.setAttribute("theme", theme);
 
   appName.textContent = zh ? "素材下载助手" : "Media Downloader";
-  input.placeholder = zh ? "粘贴 Instagram 帖子链接" : "Paste an Instagram post link";
+  input.placeholder = zh ? "粘贴公开帖子链接" : "Paste a public post link";
   addButton.classList.add("disabled");
   addButton.disabled = true;
 

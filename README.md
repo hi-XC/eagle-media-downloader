@@ -37,11 +37,11 @@
 
 | 输入链接 | 正在下载 |
 | --- | --- |
-| ![等待输入帖子链接](./docs/screenshots/idle.png?v=0.3.0) | ![显示当前素材和总体下载进度](./docs/screenshots/downloading.png?v=0.3.0) |
+| ![等待输入帖子链接](./docs/screenshots/idle.png?v=0.4.0) | ![显示当前素材和总体下载进度](./docs/screenshots/downloading.png?v=0.4.0) |
 
 | 已完成 | 设置 |
 | --- | --- |
-| ![显示已完成的下载项目](./docs/screenshots/completed.png?v=0.3.0) | ![下载引擎设置](./docs/screenshots/settings.png?v=0.3.0) |
+| ![显示已完成的下载项目](./docs/screenshots/completed.png?v=0.4.0) | ![下载引擎设置](./docs/screenshots/settings.png?v=0.4.0) |
 
 ## 安装
 

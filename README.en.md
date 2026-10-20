@@ -37,11 +37,11 @@ Import images and videos from publicly accessible Instagram, X, Pinterest, Threa
 
 | Paste a Link | Downloading |
 | --- | --- |
-| ![Waiting for a post link](./docs/screenshots/idle.png?v=0.3.0) | ![Current item and overall download progress](./docs/screenshots/downloading.png?v=0.3.0) |
+| ![Waiting for a post link](./docs/screenshots/idle.png?v=0.4.0) | ![Current item and overall download progress](./docs/screenshots/downloading.png?v=0.4.0) |
 
 | Completed | Settings |
 | --- | --- |
-| ![Completed downloads](./docs/screenshots/completed.png?v=0.3.0) | ![Download engine settings](./docs/screenshots/settings.png?v=0.3.0) |
+| ![Completed downloads](./docs/screenshots/completed.png?v=0.4.0) | ![Download engine settings](./docs/screenshots/settings.png?v=0.4.0) |
 
 ## Installation
 
