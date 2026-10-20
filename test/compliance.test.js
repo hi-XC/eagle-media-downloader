@@ -23,7 +23,7 @@ test("does not bypass TLS verification or use executable download mirrors", () =
   assert.doesNotMatch(runtimeSource, /\/releases\/latest\/download\//);
 });
 
-test("limits runtime downloads to supported Instagram post URLs", () => {
+test("limits runtime downloads to explicitly supported public post platforms", () => {
   const downloader = read("js/downloader.js");
   const ui = read("js/ui.js");
   const policy = read("js/url-policy.js");
@@ -31,13 +31,19 @@ test("limits runtime downloads to supported Instagram post URLs", () => {
   assert.doesNotMatch(downloader, /bilibili|b23\.tv|vimeo/i);
   assert.doesNotMatch(downloader, /--dump-json/);
   assert.match(downloader, /validateYtDlpArgs\(args\)/);
-  assert.match(downloader, /verifyInstagramRedirectChain/);
+  assert.match(downloader, /verifySupportedRedirectChain/);
   assert.match(downloader, /redirect: "manual"/);
   assert.match(downloader, /requestOptions\.session = electronSession/);
   assert.match(downloader, /request\.followRedirect\(\)/);
-  assert.match(ui, /isInstagramPostUrl/);
+  assert.match(ui, /isSupportedPostUrl/);
   assert.match(policy, /parsed\.protocol !== "https:"/);
-  assert.match(policy, /INSTAGRAM_POST_PATH/);
+  assert.match(policy, /PLATFORM_DEFINITIONS/);
+  assert.match(policy, /instagram:/);
+  assert.match(policy, /twitter:/);
+  assert.match(policy, /pinterest:/);
+  assert.match(policy, /threads:/);
+  assert.match(policy, /xiaohongshu:/);
+  assert.doesNotMatch(downloader, /genericExtractor|genericFallback/i);
 });
 
 test("keeps release metadata aligned with the implemented dependency flow", () => {
@@ -47,6 +53,7 @@ test("keeps release metadata aligned with the implemented dependency flow", () =
   const readmes = [read("README.md"), read("README.en.md"), read("Plugin/README.md")].join("\n");
 
   assert.equal(packageJson.version, manifest.version);
+  assert.match(read("js/plugin.js"), /PLUGIN_VERSION/);
   assert.doesNotMatch(listing, /original post order|原帖顺序|原始顺序|按原顺序/i);
   assert.doesNotMatch(readmes, /other video sites|其他网站的视频/i);
   assert.doesNotMatch(readmes, /on first launch, the plugin downloads|首次运行时，插件.*下载/i);

@@ -2,6 +2,60 @@
 
 Versions before 0.1.0 are inherited from the upstream projects and retained for historical attribution.
 
+## 0.4.0
+
+- 新增 Threads 公开图片帖、视频帖和混合内容支持
+- 新增小红书公开图片笔记和视频笔记支持
+- 对两个新平台应用明确的 HTTPS 来源路径、跳转和素材域名规则
+- 小红书使用临时匿名会话获取公开页面，不读取或保存浏览器 Cookie
+- 导入 Eagle 时移除小红书来源链接中的临时访问参数
+
+---
+
+- Added public Threads image, video, and mixed-media post support
+- Added public Xiaohongshu image and video note support
+- Applied explicit HTTPS source-path, redirect, and media-domain rules to both platforms
+- Uses a temporary anonymous session for public Xiaohongshu pages without reading or storing browser cookies
+- Removes temporary Xiaohongshu access parameters from source URLs stored in Eagle
+
+## 0.3.2
+
+- 图片导入遇到瞬时 TLS、超时或连接重置时自动等待并重试
+- 重试时逐步降低并发，减少代理或网络波动造成的连续失败
+- 权限、地址和内容错误不会进入额外的网络重试
+
+---
+
+- Added automatic backoff retries for transient TLS, timeout, and connection-reset failures during image imports
+- Reduced concurrency on each recovery pass to avoid repeated failures during proxy or network instability
+- Kept permission, URL, and content errors out of the additional network retry
+
+## 0.3.1
+
+- 修复 Pinterest Story/Idea Pin 中的视频被误识别为封面 JPG 的问题
+- 识别 `story_pin_data` 页面区块中的嵌套视频格式和时长
+
+---
+
+- Fixed Pinterest Story/Idea Pin videos being misclassified as cover images
+- Added detection for nested video formats and duration in `story_pin_data` page blocks
+
+## 0.3.0
+
+- 新增 X 公开图片帖与视频帖支持
+- 新增 Pinterest 公开图片 Pin 与视频 Pin 支持
+- 使用统一的平台规则限制来源链接、重定向、公开信息接口和素材域名
+- 保留 Instagram 公开帖子和混合轮播帖支持
+- 修正 X 音视频合并场景，避免导入 yt-dlp 中间文件
+
+---
+
+- Added support for public X image and video posts
+- Added support for public Pinterest image and video Pins
+- Added a unified platform policy for source URLs, redirects, metadata endpoints, and media domains
+- Retained support for public Instagram posts and mixed-media carousels
+- Prevented yt-dlp intermediate files from being imported before X audio and video merging completes
+
 ## 0.2.3
 
 - 将所有来源入口限制为 Instagram HTTPS `/p/<shortcode>` 帖子链接

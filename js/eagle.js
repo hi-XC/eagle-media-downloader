@@ -4,16 +4,21 @@
  */
 
 const {
-  canonicalizeInstagramPostUrl,
-  isAllowedInstagramMediaUrl,
+  canonicalizeStoredPostUrl,
+  isAllowedMediaUrl,
 } = require("./url-policy");
 
 function buildImportOptions(metadata, sourceUrl) {
   return {
     name: metadata.title || i18next.t("error.downloadedVideo"),
-    website: canonicalizeInstagramPostUrl(sourceUrl),
+    website: canonicalizeStoredPostUrl(sourceUrl),
     annotation: metadata.description ? metadata.description.slice(0, 500) : "",
   };
+}
+
+function isTransientNetworkError(message) {
+  return /(?:ETIMEDOUT|ECONNRESET|EPIPE|EAI_AGAIN|ENETUNREACH|socket disconnected before secure TLS|socket hang up|network timeout)/i
+    .test(String(message || ""));
 }
 
 /**
@@ -61,7 +66,7 @@ async function importRemoteImagesToEagle(items, sourceUrl, onProgress, maxConcur
       activeItems++;
       reportProgress();
       try {
-        if (!isAllowedInstagramMediaUrl(item.imageUrl)) {
+        if (!isAllowedMediaUrl(item.imageUrl, sourceUrl)) {
           throw new Error(i18next.t("error.invalidUrl"));
         }
         const itemId = await eagle.item.addFromURL(
@@ -88,4 +93,5 @@ async function importRemoteImagesToEagle(items, sourceUrl, onProgress, maxConcur
 module.exports = {
   importToEagle,
   importRemoteImagesToEagle,
+  isTransientNetworkError,
 };

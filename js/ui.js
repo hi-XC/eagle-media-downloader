@@ -3,7 +3,7 @@
  * 处理用户界面交互
  */
 
-const { isInstagramPostUrl } = require("./url-policy");
+const { isSupportedPostUrl } = require("./url-policy");
 
 /**
  * 更新 UI 主题
@@ -71,7 +71,7 @@ function setupInputBar() {
   if (!urlInput || !addButton) return;
 
   const syncButtonState = () => {
-    const enabled = isInstagramPostUrl(urlInput.value.trim());
+    const enabled = isSupportedPostUrl(urlInput.value.trim());
     addButton.classList.toggle("disabled", !enabled);
     addButton.disabled = !enabled;
   };
@@ -87,7 +87,7 @@ function setupInputBar() {
     const url = urlInput.value.trim();
     if (!url) return;
 
-    if (!isInstagramPostUrl(url)) {
+    if (!isSupportedPostUrl(url)) {
       setInputBarState("error", i18next.t("error.invalidUrl"));
       return;
     }
@@ -611,7 +611,7 @@ module.exports = {
   setPluginVersion,
   showMainUI,
   setupDependencyMenus,
-  isInstagramPostUrl,
+  isSupportedPostUrl,
   setupInputBar,
   setInputBarState,
   appendQueueItem,

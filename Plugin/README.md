@@ -2,9 +2,9 @@
 
 ## Purpose
 
-This plugin imports images and videos from user-submitted public Instagram post links into the current Eagle library. This release accepts only HTTPS `instagram.com` URLs (including valid subdomains) with an exact `/p/<shortcode>` path. It does not access private or login-required content.
+This plugin imports images and videos from user-submitted public Instagram, X, Pinterest, Threads, and Xiaohongshu posts into the current Eagle library. It accepts only the explicitly supported HTTPS post paths for those platforms and does not access private or login-required content.
 
-本插件将用户主动提交的 Instagram 公开帖子中的图片和视频导入当前 Eagle 素材库。当前版本只接受 HTTPS `instagram.com`（含合法子域名）的 `/p/<shortcode>` 路径，不访问私密或需要登录的内容。
+本插件将用户主动提交的 Instagram、X、Pinterest、Threads 和小红书公开帖子中的图片与视频导入当前 Eagle 素材库。插件只接受五个平台已明确支持的 HTTPS 帖子路径，不访问私密或需要登录的内容。
 
 ## Runtime Dependencies
 
@@ -15,11 +15,21 @@ This plugin imports images and videos from user-submitted public Instagram post 
 
 ## Data and Network Use
 
-- Source URLs are restricted before queueing, retrying, and invoking yt-dlp. HTTP redirects are checked one hop at a time and must remain within the supported Instagram post URL policy.
-- Instagram media URLs are restricted to HTTPS Instagram/Facebook media delivery domains before Eagle imports them.
+- Source URLs are restricted before queueing, retrying, and invoking yt-dlp. HTTP redirects are checked one hop at a time and must remain within the same supported platform policy.
+- Metadata and media URLs are restricted to each source platform's explicit HTTPS domain allowlist before processing or import.
 - The plugin has no author-controlled server, analytics, advertising, or telemetry.
 - Browser cookies, browsing history, account credentials, and private posts are not accessed.
 - The source URL, media title, and up to 500 characters of the public description are stored with imported Eagle items.
+
+| Platform | Accepted source path | Additional public hosts |
+| --- | --- | --- |
+| Instagram | `instagram.com/p/<shortcode>` | `cdninstagram.com`, `fbcdn.net` |
+| X | `x.com/<user>/status/<id>` or `twitter.com/<user>/status/<id>` | `cdn.syndication.twimg.com`, `pbs.twimg.com`, `video.twimg.com` |
+| Pinterest | `pinterest.com/pin/<id>` | `pinimg.com` |
+| Threads | `threads.com/@<user>/post/<code>`, `/t/<code>`, or `/share/<code>`; equivalent `threads.net` paths | `cdninstagram.com`, `fbcdn.net` |
+| Xiaohongshu | `xiaohongshu.com/explore/<24-character note id>` | `xhscdn.com`, `xhscdn.net` |
+
+There is no generic website fallback. Public Xiaohongshu requests may use temporary anonymous cookies issued by Xiaohongshu during the request; they are kept in memory only and are not read from a browser or stored by the plugin.
 
 See `PRIVACY.md` and `THIRD_PARTY_NOTICES.md` for details.
 
@@ -28,7 +38,7 @@ See `PRIVACY.md` and `THIRD_PARTY_NOTICES.md` for details.
 1. Install the plugin in Eagle 4.0 or later.
 2. Accept Eagle's prompt to install the official FFmpeg dependency if it is not already installed.
 3. Open the plugin. Install yt-dlp from the settings view when prompted.
-4. Paste a publicly accessible Instagram post URL, including a carousel when available.
+4. Paste a publicly accessible Instagram, X, Pinterest, Threads, or Xiaohongshu post URL.
 5. Start the download and confirm that each accessible image or video is imported as a separate Eagle item.
 6. Confirm that imported items include the public source URL and do not receive automatic platform tags.
 

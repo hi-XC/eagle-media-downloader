@@ -6,7 +6,7 @@
   },
   "ui": {
     "appTitle": "Media Downloader",
-    "inputPlaceholder": "Paste an Instagram post link",
+    "inputPlaceholder": "Paste a public post link",
     "downloadBtn": "Download",
     "downloadingBtn": "Downloading...",
     "preparing": "Preparing...",
@@ -49,10 +49,10 @@
   },
   "error": {
     "notInitialized": "Plugin not yet initialized",
-    "emptyUrl": "Enter an Instagram post URL",
-    "invalidUrl": "Enter a valid public Instagram post URL",
-    "redirectCheckFailed": "Could not verify the Instagram redirect destination. Check your connection and try again.",
-    "networkTimeout": "Connection timed out. If Instagram requires a proxy on your network, enable your proxy app's system proxy and try again.",
+    "emptyUrl": "Enter a public post URL",
+    "invalidUrl": "Enter a supported public Instagram, X, Pinterest, Threads, or Xiaohongshu URL",
+    "redirectCheckFailed": "Could not verify the link destination. Check your connection and try again.",
+    "networkTimeout": "Connection timed out. If the source platform requires a proxy on your network, enable your proxy app's system proxy and try again.",
     "fileNotFound": "Download complete but file not found",
     "eagleImportFailed": "Failed to import to Eagle",
     "duplicateFound": "This video already exists in library",

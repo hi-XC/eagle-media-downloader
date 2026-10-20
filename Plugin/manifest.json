@@ -1,17 +1,17 @@
 {
   "id": "442cc830-0156-4817-b37c-da79c4b45c04",
-  "version": "0.2.4",
+  "version": "0.4.0",
   "platform": "all",
   "arch": "all",
   "name": "{{manifest.app.name}}",
   "logo": "assets/logo.png",
   "keywords": [
     "media",
-    "download",
     "instagram",
-    "carousel",
-    "image",
-    "video"
+    "twitter",
+    "pinterest",
+    "threads",
+    "xiaohongshu"
   ],
   "dependencies": [
     "ffmpeg"

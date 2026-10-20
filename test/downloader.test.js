@@ -8,9 +8,11 @@ global.i18next = {
 };
 
 const {
+  retryMetadataRequest,
   buildInstagramCollectionInfo,
-  canonicalizeInstagramPostUrl,
-  isInstagramPostUrl,
+  buildPinterestCollectionInfo,
+  buildTwitterCollectionInfo,
+  getPinterestVideoFormats,
   parseYtDlpProgressLine,
   selectInstagramImageUrl,
   createCollectionProgressHandler,
@@ -18,23 +20,41 @@ const {
   parseElectronProxyRules,
   parseMacSystemProxy,
   resolveYtDlpProxy,
+  twitterSyndicationToken,
+  findFinalDownloadedFile,
 } = require("../js/downloader");
 
-test("recognizes and canonicalizes Instagram post URLs", () => {
-  const url = "https://www.instagram.com/p/ABC123/?img_index=2#fragment";
-  assert.equal(isInstagramPostUrl(url), true);
-  assert.equal(canonicalizeInstagramPostUrl(url), "https://www.instagram.com/p/ABC123/");
-  assert.equal(isInstagramPostUrl("https://instagram.com/p/ABC_123-/"), true);
-  assert.equal(isInstagramPostUrl("https://m.instagram.com/p/ABC123/"), true);
-  assert.equal(isInstagramPostUrl("http://www.instagram.com/p/ABC123/"), false);
-  assert.equal(isInstagramPostUrl("https://www.instagram.com/reel/ABC123/"), false);
-  assert.equal(isInstagramPostUrl("https://www.instagram.com/p/ABC123/comments/"), false);
-  assert.equal(isInstagramPostUrl("https://www.instagram.com.evil.test/p/ABC123/"), false);
-  assert.equal(isInstagramPostUrl("https://127.0.0.1/p/ABC123/"), false);
-  assert.equal(isInstagramPostUrl("https://localhost/p/ABC123/"), false);
-  assert.equal(isInstagramPostUrl("https://user@instagram.com/p/ABC123/"), false);
-  assert.equal(isInstagramPostUrl("https://instagram.com:8443/p/ABC123/"), false);
-  assert.throws(() => canonicalizeInstagramPostUrl("https://example.com/p/ABC123/"));
+test("retries metadata TLS failures with bounded backoff and returns recovered output", async () => {
+  let calls = 0;
+  const delays = [];
+  const result = await retryMetadataRequest(async () => {
+    if (++calls < 3) throw new Error("Failed to perform, curl: (35) TLS connect error");
+    return "metadata";
+  }, async (ms) => delays.push(ms));
+  assert.equal(result, "metadata");
+  assert.equal(calls, 3);
+  assert.deepEqual(delays, [1000, 2500]);
+});
+
+test("stops metadata retries after three attempts and preserves the original error", async () => {
+  let calls = 0;
+  const failure = new Error("curl: (35) TLS connect error");
+  await assert.rejects(retryMetadataRequest(async () => {
+    calls++;
+    throw failure;
+  }, async () => {}), (error) => error === failure);
+  assert.equal(calls, 3);
+});
+
+test("does not retry login, certificate, or ordinary extractor errors", async () => {
+  for (const message of ["Login required", "curl: (60) SSL certificate problem", "Unsupported URL"]) {
+    let calls = 0;
+    await assert.rejects(retryMetadataRequest(async () => {
+      calls++;
+      throw new Error(message);
+    }, async () => assert.fail("unexpected retry")));
+    assert.equal(calls, 1);
+  }
 });
 
 test("treats a single Instagram post as a one-item collection", () => {
@@ -95,6 +115,135 @@ test("accepts Instagram CDN images and rejects unrelated hosts", () => {
     selectInstagramImageUrl({ thumbnail: "https://127.0.0.1/private.jpg" }),
     null,
   );
+});
+
+test("builds an X image collection in source order", () => {
+  const collection = buildTwitterCollectionInfo({
+    id_str: "2082897639864201491",
+    text: "Image post https://t.co/example",
+    user: { name: "Example", screen_name: "example" },
+    mediaDetails: [
+      { type: "photo", media_url_https: "https://pbs.twimg.com/media/one.jpg" },
+      { type: "photo", media_url_https: "https://pbs.twimg.com/media/two.jpg" },
+    ],
+  }, "https://x.com/example/status/2082897639864201491");
+
+  assert.equal(collection.platform, "twitter");
+  assert.deepEqual(collection.items.map((item) => item.type), ["image", "image"]);
+  assert.deepEqual(collection.items.map((item) => item.index), [1, 2]);
+  assert.match(collection.items[0].imageUrl, /one\.jpg\?name=orig$/);
+});
+
+test("identifies the downloadable video entry in an X post", () => {
+  const collection = buildTwitterCollectionInfo({
+    id_str: "2087581308402680158",
+    text: "Video post",
+    user: { name: "Example" },
+    mediaDetails: [{
+      type: "video",
+      media_url_https: "https://pbs.twimg.com/amplify_video_thumb/2087581034288181248/img/example.jpg",
+      video_info: {
+        duration_millis: 12500,
+        variants: [{
+          url: "https://video.twimg.com/amplify_video/2087581034288181248/vid/avc1/example.mp4",
+        }],
+      },
+    }],
+  }, "https://x.com/example/status/2087581308402680158");
+
+  assert.equal(collection.items[0].type, "video");
+  assert.equal(collection.items[0].entryId, "2087581034288181248");
+  assert.equal(collection.items[0].duration, 12.5);
+  assert.equal(collection.items[0].videoIndex, 1);
+});
+
+test("builds Pinterest image and video collections", () => {
+  const imageCollection = buildPinterestCollectionInfo({
+    id: "93379392274455247",
+    title: "Image Pin",
+    images: {
+      small: { url: "https://i.pinimg.com/236x/example.jpg", width: 236, height: 295 },
+      orig: { url: "https://i.pinimg.com/originals/example.jpg", width: 1080, height: 1350 },
+    },
+  }, "https://www.pinterest.com/pin/93379392274455247/");
+  assert.equal(imageCollection.items[0].type, "image");
+  assert.equal(imageCollection.items[0].imageUrl, "https://i.pinimg.com/originals/example.jpg");
+
+  const videoCollection = buildPinterestCollectionInfo({
+    id: "664281013778109217",
+    title: "Video Pin",
+    images: {
+      orig: { url: "https://i.pinimg.com/originals/thumb.jpg", width: 720, height: 1280 },
+    },
+    videos: {
+      video_list: {
+        V_EXP7: {
+          url: "https://v1.pinimg.com/videos/example.mp4",
+          duration: 57700,
+        },
+      },
+    },
+  }, "https://www.pinterest.com/pin/664281013778109217/");
+  assert.equal(videoCollection.items[0].type, "video");
+  assert.equal(videoCollection.items[0].duration, 57.7);
+});
+
+test("detects video formats nested inside a Pinterest Story Pin", () => {
+  const data = {
+    id: "701717185729509468",
+    title: "Story Pin",
+    is_video: false,
+    videos: null,
+    images: {
+      orig: { url: "https://i.pinimg.com/originals/cover.jpg", width: 1440, height: 1440 },
+    },
+    story_pin_data: {
+      pages: [{
+        blocks: [{
+          type: "story_pin_video_block",
+          video: {
+            video_list: {
+              V_HLSV3_MOBILE: {
+                url: "https://v1.pinimg.com/videos/story.m3u8",
+                thumbnail: "https://i.pinimg.com/videos/thumbnails/story.jpg",
+                duration: 30000,
+              },
+            },
+          },
+        }],
+      }],
+    },
+  };
+
+  assert.equal(getPinterestVideoFormats(data).length, 1);
+  const collection = buildPinterestCollectionInfo(
+    data,
+    "https://www.pinterest.com/pin/701717185729509468/",
+  );
+  assert.equal(collection.items[0].type, "video");
+  assert.equal(collection.items[0].imageUrl, null);
+  assert.equal(collection.items[0].duration, 30);
+  assert.equal(
+    collection.items[0].thumbnail,
+    "https://i.pinimg.com/videos/thumbnails/story.jpg",
+  );
+});
+
+test("generates the X syndication token used for the sample status", () => {
+  assert.equal(twitterSyndicationToken("2082897639864201491"), "51rm68j3eid");
+});
+
+test("selects only a merged final video file", () => {
+  const names = [
+    "2087581034288181248.fhls-2359.mp4",
+    "2087581034288181248.fhls-audio-128000-Audio.mp4",
+    "2087581034288181248.mp4",
+  ];
+  assert.equal(
+    findFinalDownloadedFile(names, "2087581034288181248"),
+    "2087581034288181248.mp4",
+  );
+  assert.equal(findFinalDownloadedFile(names.slice(0, 2), "2087581034288181248"), null);
 });
 
 test("parses structured yt-dlp progress output", () => {

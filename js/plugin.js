@@ -4,6 +4,7 @@
  */
 
 const i18next = require("i18next");
+const { version: PLUGIN_VERSION } = require("../Plugin/manifest.json");
 const {
   isYtDlpInstalled,
   downloadYtDlp,
@@ -16,7 +17,10 @@ const {
   getFfmpegVersion,
 } = require("./binary");
 const downloader = require("./downloader");
-const { canonicalizeInstagramPostUrl } = require("./url-policy");
+const {
+  canonicalizeSupportedPostUrl,
+  getPlatformId,
+} = require("./url-policy");
 const eagleApi = require("./eagle");
 const ui = require("./ui");
 
@@ -78,7 +82,7 @@ function applyTranslations() {
 eagle.onPluginCreate(async (plugin) => {
   await initI18n();
   applyTranslations();
-  ui.setPluginVersion(plugin?.manifest?.version);
+  ui.setPluginVersion(PLUGIN_VERSION || plugin?.manifest?.version);
   ui.updateTheme();
   setupEventListeners();
   await initializeAlwaysOnTop();
@@ -247,7 +251,7 @@ function addToQueue(url) {
 
   let sourceUrl;
   try {
-    sourceUrl = canonicalizeInstagramPostUrl(url);
+    sourceUrl = canonicalizeSupportedPostUrl(url);
   } catch (error) {
     return;
   }
@@ -286,14 +290,14 @@ function processQueue() {
   }
 }
 
-async function importInstagramImages(imageItems, sourceUrl, onProgress) {
+async function importPlatformImages(imageItems, sourceUrl, onProgress) {
   if (imageItems.length === 0) return { importedCount: 0, failures: [] };
 
   let importedCount = 0;
   let pendingItems = imageItems;
   let latestErrors = new Map();
 
-  const runRemotePass = async (items) => {
+  const runRemotePass = async (items, maxConcurrency) => {
     const importedBeforePass = importedCount;
     const outcome = await eagleApi.importRemoteImagesToEagle(
       items,
@@ -302,24 +306,38 @@ async function importInstagramImages(imageItems, sourceUrl, onProgress) {
         activeItems: progress.activeItems,
         completedItems: importedBeforePass + progress.completedItems,
       }),
+      maxConcurrency,
     );
     importedCount += outcome.imported.length;
-    latestErrors = new Map(outcome.failures.map((failure) => [failure.item.index, failure.error]));
+    outcome.imported.forEach(({ item }) => latestErrors.delete(item.index));
+    outcome.failures.forEach(({ item, error }) => latestErrors.set(item.index, error));
     return outcome.failures.map((failure) => failure.item);
   };
 
-  pendingItems = await runRemotePass(pendingItems);
+  pendingItems = await runRemotePass(pendingItems, 8);
 
   if (pendingItems.length > 0) {
     try {
-      pendingItems = await downloader.refreshInstagramImageItems(sourceUrl, pendingItems);
+      pendingItems = await downloader.refreshImageItems(sourceUrl, pendingItems);
     } catch (error) {
       // Retry the original URLs before using the yt-dlp fallback.
     }
-    pendingItems = await runRemotePass(pendingItems);
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    pendingItems = await runRemotePass(pendingItems, 3);
   }
 
-  if (pendingItems.length > 0) {
+  const transientItems = pendingItems.filter((item) => (
+    eagleApi.isTransientNetworkError(latestErrors.get(item.index))
+  ));
+  if (transientItems.length > 0) {
+    const retainedItems = pendingItems.filter((item) => !transientItems.includes(item));
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    const transientFailures = await runRemotePass(transientItems, 1);
+    pendingItems = [...retainedItems, ...transientFailures]
+      .sort((left, right) => left.index - right.index);
+  }
+
+  if (pendingItems.length > 0 && getPlatformId(sourceUrl) === "instagram") {
     const fallbackOutcome = await downloader.downloadInstagramImageFallbacks(sourceUrl, pendingItems);
     const fallbackFailures = new Map(
       fallbackOutcome.failures.map((failure) => [failure.index, failure]),
@@ -365,7 +383,7 @@ async function importInstagramImages(imageItems, sourceUrl, onProgress) {
 async function executeDownload(item) {
   let preparingTimer = null;
   try {
-    item.url = canonicalizeInstagramPostUrl(item.url);
+    item.url = canonicalizeSupportedPostUrl(item.url);
     item.state = "preparing";
     item.elapsedSeconds = 0;
     ui.updateQueueItem(item.id, item);
@@ -420,7 +438,7 @@ async function executeDownload(item) {
       ui.updateQueueItem(item.id, item);
     };
 
-    const imageImportPromise = importInstagramImages(
+    const imageImportPromise = importPlatformImages(
       imageItems,
       sourceUrl,
       (progress) => {

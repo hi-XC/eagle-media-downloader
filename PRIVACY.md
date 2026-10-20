@@ -1,17 +1,17 @@
 # Privacy Policy
 
-Last updated: August 13, 2026
+Last updated: September 17, 2026
 
 ## Summary
 
-Media Downloader processes only supported public Instagram post links submitted by the user. Source URLs must use HTTPS, belong to `instagram.com` or a valid subdomain, and use the `/p/<shortcode>` path. The plugin does not operate an author-controlled server, include analytics or advertising, or read browser cookies, browsing history, account credentials, or private posts.
+Media Downloader processes only user-submitted public Instagram, X, Pinterest, Threads, and Xiaohongshu posts that match its explicit HTTPS source rules. The plugin does not operate an author-controlled server, include analytics or advertising, or read browser cookies, browsing history, account credentials, or private posts.
 
 ## Data Processed
 
 When a user starts a download, the plugin processes:
 
 - the submitted post URL;
-- public metadata returned by Instagram, such as the post title and description;
+- public metadata returned by the source platform, such as the post title and description;
 - public images and videos selected for import;
 - download progress and error messages shown in the plugin window.
 
@@ -21,11 +21,11 @@ The plugin records the source URL, media title, and up to 500 characters of the 
 
 The plugin connects directly to:
 
-- Instagram and the Instagram/Facebook media delivery domains required to process the submitted public post;
+- Instagram, X, Pinterest, Threads, and Xiaohongshu, including the approved metadata and media delivery domains required to process the submitted public post;
 - Eagle APIs used to import media into the current Eagle library;
 - the official yt-dlp GitHub Release when yt-dlp must be installed or updated.
 
-The plugin applies the same source URL policy before queueing, retrying, or invoking yt-dlp. HTTP redirects are checked before yt-dlp starts and must remain within the supported Instagram post URL policy. Submitted links and media are not sent to a server operated by the plugin author. Instagram, GitHub, and Eagle handle data under their own terms and privacy policies.
+The plugin applies the same source URL policy before queueing, retrying, or invoking yt-dlp. HTTP redirects are checked and must remain within the same supported platform. Metadata and media URLs must match that platform's explicit HTTPS domain allowlist. For public Xiaohongshu pages, the plugin may use temporary anonymous session cookies issued by Xiaohongshu during the request. These cookies are kept in memory for that request only and are not read from a browser or saved by the plugin. Submitted links and media are not sent to a server operated by the plugin author. Instagram, X, Pinterest, Threads, Xiaohongshu, GitHub, and Eagle handle data under their own terms and privacy policies.
 
 ## Local Storage
 
@@ -45,18 +45,18 @@ Questions and privacy requests may be submitted through [GitHub Issues](https://
 
 # 隐私政策
 
-最后更新：2026 年 8 月 13 日
+最后更新：2026 年 9 月 17 日
 
 ## 摘要
 
-素材下载助手只处理用户主动提交且符合支持范围的 Instagram 公开帖子链接。来源链接必须使用 HTTPS，主机须为 `instagram.com` 或其合法子域名，路径须为 `/p/<shortcode>`。插件不使用作者自建服务器，不包含分析或广告功能，也不读取浏览器 Cookie、浏览历史、账号凭据或私密帖子。
+素材下载助手只处理用户主动提交且符合明确 HTTPS 来源规则的 Instagram、X、Pinterest、Threads 和小红书公开帖子。插件不使用作者自建服务器，不包含分析或广告功能，也不读取浏览器 Cookie、浏览历史、账号凭据或私密内容。
 
 ## 处理的数据
 
 用户开始下载后，插件会处理以下数据：
 
 - 用户提交的帖子链接；
-- Instagram 返回的公开信息，例如帖子标题和描述；
+- 来源平台返回的公开信息，例如帖子标题和描述；
 - 准备导入的公开图片和视频；
 - 插件窗口中显示的下载进度和错误信息。
 
@@ -66,11 +66,11 @@ Questions and privacy requests may be submitted through [GitHub Issues](https://
 
 插件会直接连接以下服务：
 
-- 处理公开帖子所需的 Instagram 及 Instagram/Facebook 素材分发域名；
+- 处理公开帖子所需的 Instagram、X、Pinterest、Threads、小红书，以及对应的公开信息和素材分发域名；
 - 将素材导入当前 Eagle 素材库所需的 Eagle API；
 - 安装或更新 yt-dlp 时使用的 yt-dlp 官方 GitHub Release。
 
-插件会在任务进入队列、重试和调用 yt-dlp 前执行同一套来源链接校验。yt-dlp 启动前，插件会逐跳检查 HTTP 重定向；目标地址仍须符合 Instagram 帖子链接规则。插件不会将链接或素材发送到插件作者控制的服务器。Instagram、GitHub 和 Eagle 会按照各自的条款和隐私政策处理数据。
+插件会在任务进入队列、重试和调用 yt-dlp 前执行同一套来源链接校验。插件会检查 HTTP 重定向，且目标地址仍须属于同一支持平台。公开信息和素材地址也必须符合该平台明确的 HTTPS 域名允许列表。访问小红书公开页面时，插件可能使用小红书在本次请求中下发的临时匿名会话 Cookie；这些 Cookie 只保存在本次请求的内存中，不从浏览器读取，也不会由插件保存。插件不会将链接或素材发送到插件作者控制的服务器。Instagram、X、Pinterest、Threads、小红书、GitHub 和 Eagle 会按照各自的条款和隐私政策处理数据。
 
 ## 本地存储
 

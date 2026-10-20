@@ -6,7 +6,7 @@
   },
   "ui": {
     "appTitle": "素材下载助手",
-    "inputPlaceholder": "粘贴 Instagram 帖子链接",
+    "inputPlaceholder": "粘贴公开帖子链接",
     "downloadBtn": "下载",
     "downloadingBtn": "下载中...",
     "preparing": "准备中...",
@@ -49,10 +49,10 @@
   },
   "error": {
     "notInitialized": "插件尚未初始化完成",
-    "emptyUrl": "请输入 Instagram 帖子链接",
-    "invalidUrl": "请输入有效的 Instagram 公开帖子链接",
-    "redirectCheckFailed": "无法验证 Instagram 链接的跳转目标，请检查网络后重试",
-    "networkTimeout": "连接超时。如果当前网络需要代理才能访问 Instagram，请在代理工具中开启系统代理后重试",
+    "emptyUrl": "请输入公开帖子链接",
+    "invalidUrl": "请输入支持的 Instagram、X、Pinterest、Threads 或小红书公开链接",
+    "redirectCheckFailed": "无法验证链接的跳转目标，请检查网络后重试",
+    "networkTimeout": "连接超时。如果当前网络需要通过代理访问来源平台，请在代理工具中开启系统代理后重试",
     "fileNotFound": "下载完成但找不到文件",
     "eagleImportFailed": "导入 Eagle 失败",
     "duplicateFound": "该视频已存在于库中",

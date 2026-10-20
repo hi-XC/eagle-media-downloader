@@ -2,11 +2,11 @@
 
 English | [中文](./README.md)
 
-Import publicly accessible Instagram image posts, video posts, and carousels into [Eagle](https://eagle.cool/). This release accepts only `https://instagram.com/p/<shortcode>` post URLs and valid Instagram subdomains.
+Import images and videos from publicly accessible Instagram, X, Pinterest, Threads, and Xiaohongshu posts into [Eagle](https://eagle.cool/). The plugin accepts only explicitly supported HTTPS post paths on these five platforms and does not process arbitrary website URLs.
 
-**Current version: v0.2.4 (Eagle Plugin Center review update candidate)**
+**Current version: v0.4.0 (five-platform candidate)**
 
-> Tested with Eagle 4.0 on macOS and Windows.
+> `v0.3.0` was tested with Eagle 4.0 on macOS and Windows. `v0.4.0` has passed automated and targeted macOS tests; five-platform Windows regression testing remains pending.
 
 ## Supported Content
 
@@ -14,7 +14,12 @@ Import publicly accessible Instagram image posts, video posts, and carousels int
 | --- | --- |
 | Public Instagram image or video posts | Supported |
 | Public Instagram carousel posts | Image-only, video-only, and mixed-media carousels supported |
-| Instagram Reels, Stories, or other websites | Not supported |
+| Public X image or video posts | Supported |
+| Public Pinterest image or video Pins | Supported |
+| Public Threads image, video, or mixed-media posts | Supported |
+| Public Xiaohongshu image or video notes | Supported |
+| Instagram Reels, Stories, X Spaces, or Pinterest Boards | Not supported |
+| Other websites or unlisted content paths | Not supported |
 | Private, login-required, or access-restricted content | Not supported |
 | Browser cookies | Not accessed |
 
@@ -26,23 +31,23 @@ Import publicly accessible Instagram image posts, video posts, and carousels int
 - Imports completed media into Eagle and records source information
 - Supports always-on-top mode, Chinese and English interfaces, and light and dark themes
 - Does not add platform tags automatically during import
-- Uses an enabled macOS system proxy when accessing Instagram
+- Uses an enabled macOS system proxy when accessing source platforms
 
 ## Interface
 
 | Paste a Link | Downloading |
 | --- | --- |
-| ![Waiting for a post link](./docs/screenshots/idle.png?v=0.2.4) | ![Current item and overall download progress](./docs/screenshots/downloading.png?v=0.2.4) |
+| ![Waiting for a post link](./docs/screenshots/idle.png?v=0.3.0) | ![Current item and overall download progress](./docs/screenshots/downloading.png?v=0.3.0) |
 
 | Completed | Settings |
 | --- | --- |
-| ![Completed downloads](./docs/screenshots/completed.png?v=0.2.4) | ![Download engine settings](./docs/screenshots/settings.png?v=0.2.4) |
+| ![Completed downloads](./docs/screenshots/completed.png?v=0.3.0) | ![Download engine settings](./docs/screenshots/settings.png?v=0.3.0) |
 
 ## Installation
 
 Requirements: Eagle 4.0 or higher and an internet connection.
 
-`v0.2.4` is being prepared as an Eagle Plugin Center review update. A public download link will be added with the first formal GitHub Release.
+`v0.3.0` passed macOS and Windows regression testing. `v0.4.0` adds public Threads and Xiaohongshu support; Windows regression testing for this version is still pending.
 
 Developers can clone this repository, run `npm run package`, and open the generated `.eagleplugin` file to install it through Eagle.
 
@@ -50,7 +55,7 @@ The package does not include `yt-dlp` or `ffmpeg`. On first use, the settings pa
 
 ## Usage
 
-1. Copy a public Instagram post link that is accessible without signing in.
+1. Copy a publicly accessible Instagram, X, Pinterest, Threads, or Xiaohongshu post link.
 2. Paste the link into the plugin input field.
 3. Click the download button.
 4. Wait for the plugin to import the media into Eagle.
